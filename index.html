@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Captura</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:0;
+}
+
+.container{
+    width:90%;
+    max-width:1200px;
+    margin:30px auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px rgba(0,0,0,0.2);
+}
+
+h2{
+    text-align:center;
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    margin-bottom:15px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    background:#007bff;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table, th, td{
+    border:1px solid #ccc;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+
+th, td{
+    padding:10px;
+    text-align:center;
+}
+
+.hidden{
+    display:none;
+}
+
+.logout{
+    float:right;
+    background:red;
+}
+
+.busqueda{
+    margin-top:20px;
+    margin-bottom:20px;
+    padding:15px;
+    background:#f1f1f1;
+    border-radius:10px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginContainer">
+
+    <h2>Login</h2>
+
+    <label>Usuario</label>
+    <input type="text" id="usuario">
+
+    <label>Contraseña</label>
+    <input type="password" id="password">
+
+    <button onclick="login()">Ingresar</button>
+
+    <p>
+        <b>Administrador:</b> Admin / 142412<br>
+        <b>Invitado:</b> invitado / invitado
+    </p>
+
+</div>
+
+<!-- PANEL -->
+<div class="container hidden" id="panelContainer">
+
+    <button class="logout" onclick="logout()">Cerrar Sesión</button>
+
+    <h2>Sistema de Captura</h2>
+
+    <!-- FORMULARIO ADMIN -->
+    <div id="formulario">
+
+        <label>Sector</label>
+        <input type="text" id="sector">
+
+        <label>Tramo</label>
+        <input type="text" id="tramo">
+
+        <label>Bravo</label>
+        <input type="text" id="bravo">
+
+        <label>Elemento</label>
+        <input type="text" id="elemento">
+
+        <label>Contacto</label>
+        <input type="text" id="contacto">
+
+        <label>Terminación Corta</label>
+        <input type="text" id="terminacion">
+
+        <label>Número de Empleado</label>
+        <input type="text" id="empleado">
+
+        <label>Observaciones</label>
+        <textarea id="observaciones"></textarea>
+
+        <button onclick="guardarDatos()">Guardar</button>
+
+    </div>
+
+    <!-- CONSULTA -->
+    <div class="busqueda">
+
+        <h3>Consulta de Registros</h3>
+
+        <input type="text" id="buscar" placeholder="Buscar por sector, tramo, elemento, empleado..." onkeyup="buscarDatos()">
+
+    </div>
+
+    <!-- TABLA -->
+    <table>
+
+        <thead>
+            <tr>
+                <th>Sector</th>
+                <th>Tramo</th>
+                <th>Bravo</th>
+                <th>Elemento</th>
+                <th>Contacto</th>
+                <th>Terminación</th>
+                <th>No. Empleado</th>
+                <th>Observaciones</th>
+            </tr>
+        </thead>
+
+        <tbody id="tablaDatos">
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script>
+
+let modoInvitado = false;
+
+// CARGAR DATOS GUARDADOS
+window.onload = function(){
+
+    let datosGuardados = localStorage.getItem("registros");
+
+    if(datosGuardados){
+        document.getElementById("tablaDatos").innerHTML = datosGuardados;
+    }
+
+}
+
+// LOGIN
+function login(){
+
+    let usuario = document.getElementById("usuario").value;
+    let password = document.getElementById("password").value;
+
+    // ADMIN
+    if(usuario === "Admin" && password === "142412"){
+
+        modoInvitado = false;
+
+        document.getElementById("loginContainer").classList.add("hidden");
+        document.getElementById("panelContainer").classList.remove("hidden");
+
+        // MOSTRAR FORMULARIO
+        document.getElementById("formulario").style.display = "block";
+
+        habilitarFormulario(true);
+
+    }
+
+    // INVITADO
+    else if(usuario === "invitado" && password === "invitado"){
+
+        modoInvitado = true;
+
+        document.getElementById("loginContainer").classList.add("hidden");
+        document.getElementById("panelContainer").classList.remove("hidden");
+
+        // OCULTAR FORMULARIO
+        document.getElementById("formulario").style.display = "none";
+
+    }
+
+    else{
+        alert("Usuario o contraseña incorrectos");
+    }
+
+}
+// HABILITAR FORMULARIO
+function habilitarFormulario(activo){
+
+    let inputs = document.querySelectorAll("#formulario input, #formulario textarea, #formulario button");
+
+    inputs.forEach(elemento => {
+        elemento.disabled = !activo;
+    });
+
+}
+
+// GUARDAR DATOS
+function guardarDatos(){
+
+    let sector = document.getElementById("sector").value;
+    let tramo = document.getElementById("tramo").value;
+    let bravo = document.getElementById("bravo").value;
+    let elemento = document.getElementById("elemento").value;
+    let contacto = document.getElementById("contacto").value;
+    let terminacion = document.getElementById("terminacion").value;
+    let empleado = document.getElementById("empleado").value;
+    let observaciones = document.getElementById("observaciones").value;
+
+    let fila = `
+        <tr>
+            <td>${sector}</td>
+            <td>${tramo}</td>
+            <td>${bravo}</td>
+            <td>${elemento}</td>
+            <td>${contacto}</td>
+            <td>${terminacion}</td>
+            <td>${empleado}</td>
+            <td>${observaciones}</td>
+        </tr>
+    `;
+
+    document.getElementById("tablaDatos").innerHTML += fila;
+
+    // GUARDAR EN LOCALSTORAGE
+    localStorage.setItem(
+        "registros",
+        document.getElementById("tablaDatos").innerHTML
+    );
+
+    limpiarFormulario();
+
+}
+
+// BUSCAR DATOS
+function buscarDatos(){
+
+    let input = document.getElementById("buscar").value.toLowerCase();
+
+    let filas = document.querySelectorAll("#tablaDatos tr");
+
+    filas.forEach(fila => {
+
+        let textoFila = fila.innerText.toLowerCase();
+
+        if(textoFila.includes(input)){
+            fila.style.display = "";
+        }else{
+            fila.style.display = "none";
+        }
+
+    });
+
+}
+
+// LIMPIAR FORMULARIO
+function limpiarFormulario(){
+
+    document.getElementById("sector").value = "";
+    document.getElementById("tramo").value = "";
+    document.getElementById("bravo").value = "";
+    document.getElementById("elemento").value = "";
+    document.getElementById("contacto").value = "";
+    document.getElementById("terminacion").value = "";
+    document.getElementById("empleado").value = "";
+    document.getElementById("observaciones").value = "";
+
+}
+
+// LOGOUT
+function logout(){
+
+    location.reload();
+
+}
+
+</script>
+
+</body>
+</html>
